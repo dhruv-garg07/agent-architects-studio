@@ -35,7 +35,7 @@ except ImportError:
 
 DEFAULT_API_URL = "https://www.themanhattanproject.ai"
 API_URL = os.getenv("MANHATTAN_API_URL", DEFAULT_API_URL)
-API_KEY = os.getenv("MANHATTAN_API_KEY", "REMOVED_SECRET")
+API_KEY = os.getenv("MANHATTAN_API_KEY_TEST")
 REQUEST_TIMEOUT = 120.0
 
 
