@@ -7,7 +7,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # BASE_URL = "http://localhost:1080"
-BASE_URL = "https://www.themanhattanproject.ai"
+BASE_URL = "http://127.0.0.1:5000"
 API_KEY = os.getenv("MANHATTAN_API_KEY_TEST", "REMOVED_SECRET")
 HEADERS = {
     "Authorization": f"Bearer {API_KEY}",
