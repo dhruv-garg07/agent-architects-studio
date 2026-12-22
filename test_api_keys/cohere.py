@@ -8,11 +8,12 @@ This script tests the validity and functionality of a Cohere API key by:
 3. Sending a series of basic questions to check reasoning and correctness.
 """
 
+import os
 import sys
 import requests
 
 # The API key to test
-COHERE_API_KEY = "REMOVED_SECRET"
+COHERE_API_KEY = os.environ.get("COHERE_API_KEY", "")
 MODELS_URL = "https://api.cohere.com/v1/models"
 CHAT_URL = "https://api.cohere.com/v1/chat"
 

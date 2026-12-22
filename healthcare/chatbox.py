@@ -25,7 +25,7 @@ CLR_STATS = "\033[90m"
 CLR_SUCCESS = "\033[92m"
 CLR_RESET = "\033[0m"
 
-API_KEY = "REMOVED_SECRET"
+API_KEY = os.environ.get("MANHATTAN_API_KEY", "")
 BASE_URL = "https://www.themanhattanproject.ai"
 
 # Unique fresh agent configuration

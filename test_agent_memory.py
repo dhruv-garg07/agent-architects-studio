@@ -8,7 +8,7 @@ load_dotenv()
 
 BASE_URL = "https://www.themanhattanproject.ai"
 # API_KEY = os.getenv("MANHATTAN_API_KEY_TEST")
-API_KEY = "REMOVED_SECRET"
+API_KEY = os.environ.get("MANHATTAN_API_KEY_TEST", "")
 HEADERS = {
     "Authorization": f"Bearer {API_KEY}",
     "Content-Type": "application/json"

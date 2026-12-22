@@ -10,7 +10,7 @@ class HealthcareAgentManager:
     """
     def __init__(
         self, 
-        api_key: str = "REMOVED_SECRET",
+        api_key: str = os.environ.get("MANHATTAN_API_KEY", ""),
         base_url: str = "https://www.themanhattanproject.ai",
         config_path: str = None
     ):

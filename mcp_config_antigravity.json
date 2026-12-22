@@ -3,7 +3,7 @@
         "manhattan_remote_2": {
             "serverUrl": "https://themanhattanproject.ai/mcp/sse",
             "headers": {
-                "Authorization": "Bearer REMOVED_SECRET"
+                "Authorization": "Bearer YOUR_MANHATTAN_API_KEY"
             }
         }
     }

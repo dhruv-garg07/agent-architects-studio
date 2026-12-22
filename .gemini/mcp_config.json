@@ -7,7 +7,7 @@
             ],
             "env": {
                 "MANHATTAN_API_URL": "https://www.themanhattanproject.ai",
-                "MANHATTAN_API_KEY": "REMOVED_SECRET",
+                "MANHATTAN_API_KEY": "$MANHATTAN_API_KEY",
                 "PYTHONPATH": "C:/Desktop/python_workspace_311/PdM-main/PdM-main/agent-architects-studio"
             }
         }

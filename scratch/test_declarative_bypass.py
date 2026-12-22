@@ -1,3 +1,4 @@
+import os
 import requests
 
 url = "http://127.0.0.1:1078/agent_chat"
@@ -6,7 +7,7 @@ payload = {
     "message": "Because the global economy has become increasingly interconnected in recent decades, multinational corporations must continually adapt their operational strategies to navigate unpredictable market fluctuations while simultaneously addressing the growing environmental and ethical demands of a more socially conscious consumer base."
 }
 headers = {
-    "Authorization": "Bearer REMOVED_SECRET",
+    "Authorization": "Bearer " + os.environ.get("MANHATTAN_API_KEY_TEST", ""),
     "Content-Type": "application/json"
 }
 

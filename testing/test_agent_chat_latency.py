@@ -1,3 +1,4 @@
+import os
 import requests
 import time
 import json
@@ -49,7 +50,7 @@ def run_latency_test():
     print("=" * 70)
     
     # Parameters
-    api_key = "REMOVED_SECRET"
+    api_key = os.environ.get("MANHATTAN_API_KEY_TEST", "")
     agent_id = "0efda66a-1c17-4fe7-9c9d-b5aa881d9b40"
     message = "Hi there this is Dhruv"
     

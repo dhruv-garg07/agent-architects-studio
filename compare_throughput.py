@@ -20,9 +20,9 @@ load_dotenv()
 # ==============================================================================
 # 🔑 BENCHMARK CONFIGURATION (Set your keys, models, and prompt here)
 # ==============================================================================
-# Put your API keys here. If left empty, the script automatically checks .env
-OPENROUTER_API_KEY = "REMOVED_SECRET"  # Place your OpenRouter key here
-CLAUDE_API_KEY = "REMOVED_SECRET"      # Place your Claude key here
+# Leave these empty and put the keys in .env. Never commit real keys.
+OPENROUTER_API_KEY = ""  # Place your OpenRouter key here
+CLAUDE_API_KEY = ""      # Place your Claude key here
 
 # Models to benchmark
 OPENROUTER_MODEL = "nvidia/nemotron-3-nano-30b-a3b:free"

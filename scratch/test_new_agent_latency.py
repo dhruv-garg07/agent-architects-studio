@@ -1,8 +1,9 @@
+import os
 import requests
 import time
 
 headers = {
-    "Authorization": "Bearer REMOVED_SECRET",
+    "Authorization": "Bearer " + os.environ.get("MANHATTAN_API_KEY_TEST", ""),
     "Content-Type": "application/json"
 }
 

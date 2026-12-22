@@ -16,7 +16,7 @@ BASE_URL = "http://localhost:1078"
 from dotenv import load_dotenv
 import os
 load_dotenv()
-API_KEY = "REMOVED_SECRET"
+API_KEY = os.environ.get("MANHATTAN_API_KEY_TEST", "")
 HEADERS = {"Authorization": API_KEY, "Content-Type": "application/json"}
 TIMEOUT = 30
 

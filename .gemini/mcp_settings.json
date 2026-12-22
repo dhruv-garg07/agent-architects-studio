@@ -8,7 +8,7 @@
             "env": {
                 "PYTHONPATH": "c:/Desktop/python_workspace_311/PdM-main/PdM-main/agent-architects-studio",
                 "MANHATTAN_API_URL": "https://www.themanhattanproject.ai",
-                "MANHATTAN_API_KEY": "REMOVED_SECRET"
+                "MANHATTAN_API_KEY": "$MANHATTAN_API_KEY"
             }
         },
         "themanhattan": {
@@ -19,7 +19,7 @@
             "env": {
                 "PYTHONPATH": "c:/Desktop/python_workspace_311/PdM-main/PdM-main/agent-architects-studio",
                 "MANHATTAN_API_URL": "https://www.themanhattanproject.ai",
-                "MANHATTAN_API_KEY": "REMOVED_SECRET"
+                "MANHATTAN_API_KEY": "$MANHATTAN_API_KEY"
             }
         }
     }

@@ -69,7 +69,7 @@ from backend_examples.python.services.creators import creator_service
 
 from backend_examples.python.models import SearchFilters
 # API Key helpers
-from key_utils import hash_key, mask_key, generate_secret_key, encrypt_api_key, decrypt_api_key
+from key_utils import hash_key, mask_key, generate_secret_key, encrypt_api_key, decrypt_api_key, get_session_secret
 from dotenv import load_dotenv
 # Email service
 from utlis.email_service import get_email_service
@@ -140,7 +140,7 @@ except ImportError as e:
 # ------------------------------
 # ------------------------------
 
-app.secret_key = os.environ.get('SECRET_KEY', 'dev-secret-key-change-in-production')
+app.secret_key = get_session_secret()
 SUPABASE_URL = os.environ.get("SUPABASE_URL")
 SUPABASE_ANON_KEY = os.environ.get("SUPABASE_ANON_KEY")
 SUPABASE_SERVICE_ROLE_KEY = os.environ.get("SUPABASE_SERVICE_ROLE_KEY")

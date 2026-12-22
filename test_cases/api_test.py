@@ -89,7 +89,7 @@ def test_validate_key_env():
 
 def test_create_agent():
     """Create a sample agent using TEST_API_KEY. Skips if TEST_API_KEY is not set."""
-    key = "REMOVED_SECRET"
+    key = os.environ.get("MANHATTAN_API_KEY_TEST", "")
     if not key:
         print("Skipping test_create_agent because TEST_API_KEY not set")
         return
@@ -315,7 +315,7 @@ if __name__ == "__main__":
                 
     #         except Exception as e:
     #             print(f"{t.__name__}: ERROR - {e}\n")
-    api_key = "REMOVED_SECRET"
+    api_key = os.environ.get("MANHATTAN_API_KEY_TEST", "")
     # ping_server()
     # test_validate_key_env()
     # test_validate_key_invalid()

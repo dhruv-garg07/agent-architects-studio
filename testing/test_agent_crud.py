@@ -1,8 +1,9 @@
+import os
 import requests
 import json
 
 BASE_URL = "http://localhost:1078"
-API_KEY = "REMOVED_SECRET"
+API_KEY = os.environ.get("MANHATTAN_API_KEY_TEST", "")
 
 HEADERS = {
     "Authorization": f"Bearer {API_KEY}",
