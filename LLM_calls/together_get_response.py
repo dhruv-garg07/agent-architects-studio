@@ -9,8 +9,9 @@ import requests
 # import config
 from dotenv import load_dotenv
 load_dotenv()
-OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
-TOGETHER_API_KEY = os.getenv("TOGETHER_API_KEY")
+from LLM_calls.llm_providers import provider_key
+OPENROUTER_API_KEY = provider_key("openrouter", os.getenv("OPENROUTER_API_KEY"))
+TOGETHER_API_KEY = provider_key("together", os.getenv("TOGETHER_API_KEY"))
 # External endpoint (optional) - set in SimpleMem/config.py
 # EXTERNAL_LLM_API_URL = getattr(config, 'EXTERNAL_LLM_API_URL', None)
 # EXTERNAL_LLM_API_TIMEOUT = getattr(config, 'EXTERNAL_LLM_API_TIMEOUT', 300)
@@ -210,12 +211,12 @@ def stream_chat_response(
             client = None
             try:
                 from together import Together
-                client = Together(api_key=TOGETHER_API_KEY)
+                client = Together(api_key=TOGETHER_API_KEY) if TOGETHER_API_KEY else None
             except Exception:
                 client = None
 
             if client is None:
-                raise RuntimeError("No external endpoint configured and Together SDK unavailable")
+                raise RuntimeError("No enabled LLM provider could answer. Check LLM_PROVIDERS and its API keys.")
 
             response = client.chat.completions.create(
                 model=model,

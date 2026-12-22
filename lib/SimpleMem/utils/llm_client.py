@@ -8,6 +8,7 @@ import requests
 from typing import List, Dict, Any, Optional
 # from openai import OpenAI
 from SimpleMem.config_loader import TOGETHER_API_KEY, LLM_MODEL, OPENAI_BASE_URL, ENABLE_THINKING, USE_STREAMING, CLAUDE_API_KEY, CLAUDE_MODEL, COHERE_API_KEY, COHERE_MODEL
+from LLM_calls.llm_providers import provider_key
 import hashlib
 import threading
 from together import Together
@@ -57,12 +58,12 @@ class LLMClient:
         self.use_streaming = use_streaming if use_streaming is not None else USE_STREAMING
 
         # Load Claude settings
-        self.claude_api_key = CLAUDE_API_KEY or os.environ.get("CLAUDE_API_KEY", "")
+        self.claude_api_key = provider_key("claude", CLAUDE_API_KEY or os.environ.get("CLAUDE_API_KEY", ""))
         self.claude_model = CLAUDE_MODEL or os.environ.get("CLAUDE_MODEL", "claude-sonnet-4-6")
         self.anthropic_client = None
 
         # Load Cohere settings
-        self.cohere_api_key = COHERE_API_KEY or os.environ.get("COHERE_API_KEY", "")
+        self.cohere_api_key = provider_key("cohere", COHERE_API_KEY or os.environ.get("COHERE_API_KEY", ""))
         self.cohere_model = COHERE_MODEL or os.environ.get("COHERE_MODEL", "command-r-plus-08-2024")
         
         if self.claude_api_key:
@@ -81,7 +82,8 @@ class LLMClient:
 
         if self.enable_thinking:
             print(f"Deep thinking mode enabled")
-        self.client = Together(api_key=self.api_key)
+        together_key = provider_key("together", self.api_key)
+        self.client = Together(api_key=together_key) if together_key else None
 
 
     def chat_completion(
@@ -196,7 +198,7 @@ class LLMClient:
         # -----------------------------------------
         # Try Option 2: OpenRouter Second
         # -----------------------------------------
-        openrouter_key = os.getenv("OPENROUTER_API_KEY")
+        openrouter_key = provider_key("openrouter", os.getenv("OPENROUTER_API_KEY"))
         if openrouter_key:
             for attempt in range(max_retries):
 
@@ -376,7 +378,7 @@ class LLMClient:
                 print(f"Cohere streaming fallback failed: {e}")
 
         # Try OpenRouter Second
-        openrouter_key = os.getenv("OPENROUTER_API_KEY")
+        openrouter_key = provider_key("openrouter", os.getenv("OPENROUTER_API_KEY"))
         try:
             if openrouter_key:
                 headers = {
@@ -409,6 +411,8 @@ class LLMClient:
         except Exception as e:
             print(f"OpenRouter streaming fallback to Together AI failed: {e}")
 
+        if not self.client:
+            raise RuntimeError("No enabled LLM provider could answer. Check LLM_PROVIDERS and its API keys.")
         stream = self.client.chat.completions.create(**kwargs)
 
         for chunk in stream:
