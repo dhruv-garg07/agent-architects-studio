@@ -26,6 +26,7 @@ lib_dir = os.path.join(parent_dir, 'lib')
 sys.path[:0] = [grandparent_dir, lib_dir, parent_dir, current_dir]
 
 from flask import Blueprint, request, jsonify, abort, Response
+from flask_login import current_user
 from LLM_calls.context_manager import query_llm_with_history_stream
 from LLM_calls.intelligent_query_rewritten import LLMEnhancedRewriter
 from LLM_calls.together_get_response import clean_response
@@ -363,6 +364,50 @@ def run_ai(
         def error_generator():
             yield f"Error in LLM call: {str(e)}"
         return error_generator()
+
+def _api_key_owner() -> Optional[str]:
+    """Return the user who owns the active API key on this request, if any."""
+    auth_header = request.headers.get('Authorization') or ''
+    if auth_header.lower().startswith('bearer '):
+        plain = auth_header[7:].strip()
+    else:
+        plain = (request.headers.get('X-API-Key') or '').strip()
+    if not plain or supabase_backend_local is None:
+        return None
+    hashed = hash_key(plain)
+    for column in ('hashed_key', 'key'):  # 'key' is the legacy column
+        try:
+            rows = (supabase_backend_local.table('api_keys').select('user_id')
+                    .eq(column, hashed).eq('status', 'active').limit(1).execute().data)
+        except Exception as e:
+            print(f"[AUTH] API key lookup failed: {e}")
+            continue
+        if rows:
+            return str(rows[0].get('user_id') or '') or None
+    return None
+
+
+@api.before_request
+def require_owner():
+    """Callers may only use their own user ID, proven by login or API key."""
+    if request.method == 'GET':
+        claimed = request.args.get('id')
+    else:
+        body = request.get_json(force=True, silent=True)
+        claimed = body.get('user_id') if isinstance(body, dict) else None
+    if not claimed:
+        return jsonify({'error': 'Missing user ID'}), 400
+
+    signed_in = current_user.is_authenticated
+    if signed_in and str(current_user.id) == str(claimed):
+        return None
+    owner = _api_key_owner()
+    if owner and owner == str(claimed):
+        return None
+    if signed_in or owner:
+        return jsonify({'error': 'You can only access your own data'}), 403
+    return jsonify({'error': 'Login or a valid API key is required'}), 401
+
 
 # API endpoints
 @api.get("/web/get_sessions")
@@ -837,6 +882,10 @@ def rag_search():
     
     if not thread_id:
         return jsonify({"results": [], "message": "No thread_id provided"}), 200
+
+    # The search below is by thread only, so check the thread belongs to this user
+    if not get_chat_history_by_session(user_id=user_id, session_id=thread_id, top_k=1):
+        return jsonify({"results": []}), 200
     
     try:
         # Because every session has to independent, the main focus now is thread id as its the collection name to search from.

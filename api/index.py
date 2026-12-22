@@ -527,7 +527,10 @@ def dashboard():
 
 @app.route('/dev-login')
 def dev_login():
-    if 'localhost' in request.host or '127.0.0.1' in request.host:
+    """Local only. Set ALLOW_DEV_LOGIN=true to use it; never set that on a server."""
+    host = request.host.rsplit(':', 1)[0]
+    allowed = os.environ.get('ALLOW_DEV_LOGIN', '').strip().lower() == 'true'
+    if allowed and host in ('localhost', '127.0.0.1'):
         try:
             res = supabase.table('profiles').select('id, email').limit(1).execute()
             if res.data:
@@ -555,7 +558,7 @@ def dev_login():
         flash('Logged in as Developer successfully!', 'success')
         return redirect(url_for('gitmem.landing'))
     else:
-        return "Dev login is only allowed in local development", 403
+        return "Dev login needs ALLOW_DEV_LOGIN=true and a localhost address", 403
 
 
 def _clean_email(v: str) -> str:
@@ -1917,12 +1920,26 @@ def swagger_ui():
 # MCP SSE endpoint is now handled by the mcp_bp blueprint registered above
 # See mcp_socketio_gateway.py for implementation
 
+def _llm_client_denied():
+    """Require LLM_POLL_TOKEN on the polling routes, or a poller could read and answer users' prompts."""
+    expected = os.environ.get('LLM_POLL_TOKEN', '')
+    if not expected:
+        return jsonify({"error": "Disabled. Set LLM_POLL_TOKEN on the server to use this."}), 503
+    sent = request.headers.get('X-LLM-Token', '')
+    if not secrets.compare_digest(sent.encode('utf-8'), expected.encode('utf-8')):
+        return jsonify({"error": "Invalid or missing X-LLM-Token"}), 401
+    return None
+
+
 @app.route('/call_third_party_llm_service', methods=['POST'])
 def call_third_party_llm_service():
     """
     User endpoint to request a third-party LLM call.
     Blocks until the LLM client polls and responds.
     """
+    denied = _llm_client_denied()
+    if denied:
+        return denied
     data = request.get_json()
     if not data or 'prompt' not in data:
         return jsonify({"error": "Missing prompt"}), 400
@@ -1970,6 +1987,9 @@ def llm_poll():
     - If POSTed with JSON including 'request_id' and 'response', it handles the response.
     - Always returns the next available prompt from the queue if one exists.
     """
+    denied = _llm_client_denied()
+    if denied:
+        return denied
     # 1. Handle Response if provided (POST only)
     if request.method == 'POST':
         data = request.get_json(silent=True)
@@ -2000,6 +2020,9 @@ def llm_respond():
     Deprecated: Use POST /llm_poll instead.
     Still works for direct response submission.
     """
+    denied = _llm_client_denied()
+    if denied:
+        return denied
     data = request.get_json()
     if not data or 'request_id' not in data or 'response' not in data:
         return jsonify({"error": "Missing request_id or response"}), 400
@@ -2026,8 +2049,8 @@ if __name__ == '__main__':
         # Run with SocketIO for WebSocket support
         print("[STARTUP] Running with Flask-SocketIO (WebSocket enabled)")
         # Disable reloader to avoid watchdog bug on Windows
-        socketio.run(app, debug=True, use_reloader=False, host='0.0.0.0', port=1078, allow_unsafe_werkzeug=True)
+        socketio.run(app, debug=os.environ.get("FLASK_DEBUG") == "1", use_reloader=False, host='0.0.0.0', port=1078, allow_unsafe_werkzeug=True)
     else:
         # Fallback to standard Flask
         print("[STARTUP] Running with standard Flask (no WebSocket)")
-        app.run(debug=True, use_reloader=False, host='0.0.0.0', port=1078)
+        app.run(debug=os.environ.get("FLASK_DEBUG") == "1", use_reloader=False, host='0.0.0.0', port=1078)

@@ -1,9 +1,11 @@
+import os
 import requests
 import threading
 import time
 import sys
 
 BASE_URL = "https://www.console.themanhattanproject.ai"
+HEADERS = {"X-LLM-Token": os.environ.get("LLM_POLL_TOKEN", "")}
 
 def simulate_user():
     print("[USER] Sending prompt: 'Tell me a joke'")
@@ -11,6 +13,7 @@ def simulate_user():
     try:
         response = requests.post(
             f"{BASE_URL}/call_third_party_llm_service",
+            headers=HEADERS,
             json={"prompt": "Tell me a joke"},
             timeout=70
         )
@@ -29,7 +32,7 @@ def simulate_llm_client():
     
     try:
         # Step 1: Initial Poll (GET)
-        poll_resp = requests.get(f"{BASE_URL}/llm_poll")
+        poll_resp = requests.get(f"{BASE_URL}/llm_poll", headers=HEADERS)
         if poll_resp.status_code == 200:
             data = poll_resp.json()
             if data.get('status') == 'no_requests':
@@ -47,7 +50,8 @@ def simulate_llm_client():
             print(f"[CLIENT] Sending response for {current_request_id} and polling for next...")
             resp = requests.post(
                 f"{BASE_URL}/llm_poll",
-                json={
+                headers=HEADERS,
+            json={
                     "request_id": current_request_id,
                     "response": f"This is the merged response to: {prompt}"
                 }

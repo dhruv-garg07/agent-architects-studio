@@ -132,7 +132,6 @@ def validate_api_key_value(api_key_plain: str, permission: Optional[str] = None)
 
     if _supabase_backend is None:
         print(f"Supabase backend not initialized.{_SUPABASE_URL}")
-        print(f"Supabase Key: {_SUPABASE_SERVICE_ROLE_KEY}")
         return False, 'supabase_unavailable'
 
     try:
